@@ -8,7 +8,7 @@
  // İndirme: 5 sn veri gelmezse yedek adres de başlar, ilk biten kazanır; 25 sn hiç ilerlemeyen bırakılır
  const y=location.pathname.match(/^\/([\w-]+\/[\w.-]+)\/([0-9a-f]{40})\//),L=['oyun.bin',y?'https://cdn.jsdelivr.net/gh/'+y[1]+'@'+y[2]+'/oyun.bin':'oyun.bin?y=1'];let en=0;
  const indir=(u,A,ilk)=>new Promise((ok,no)=>{let z=setTimeout(()=>{A.abort();no(Error('bekleme'))},25000);(async()=>{const r=await fetch(u,{cache:y?'default':'no-cache',signal:A.signal});if(!r.ok)throw Error('ag');const T=+r.headers.get('content-length')||0,o=r.body.getReader(),P=[];let n=0;for(;;){const{done,value}=await o.read();if(done)break;ilk();P.push(value);n+=value.length;clearTimeout(z);z=setTimeout(()=>{A.abort();no(Error('bekleme'))},25000);if(T&&n/T>en){en=n/T;m.textContent='Oyun yükleniyor... %'+Math.min(100,Math.round(en*100))}}
-  if(T&&n<T)throw Error('yarim');const b=new Uint8Array(n);let i=0;for(const p of P){b.set(p,i);i+=p.length}clearTimeout(z);ok(b)})().catch(e=>{clearTimeout(z);no(e)})});
+  if(!n)throw Error('bos');const b=new Uint8Array(n);let i=0;for(const p of P){b.set(p,i);i+=p.length}clearTimeout(z);ok(b)})().catch(e=>{clearTimeout(z);no(e)})});
  const A=[new AbortController,new AbortController];let git;const sira=new Promise(q=>git=q);let zs=setTimeout(git,5000);
  const b=await Promise.any([indir(L[0],A[0],()=>{clearTimeout(zs);zs=setTimeout(git,5000)}).catch(e=>{git();throw e}),sira.then(()=>indir(L[1],A[1],()=>{}))]);clearTimeout(zs);A.forEach(q=>q.abort());
  const a=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']);let d;
